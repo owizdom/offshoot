@@ -4,6 +4,7 @@ package link
 import (
 	"context"
 	"errors"
+	"net/http"
 	"time"
 
 	"github.com/coder/websocket"
@@ -57,9 +58,16 @@ func Run(ctx context.Context, cfg Config) error {
 		cfg.ReconnectMax = cfg.ReconnectMin
 	}
 	backoff := cfg.ReconnectMin
+	// The attester approved cfg.URL only. The default client follows HTTP
+	// redirects, which would carry the handshake (and the attester's
+	// self-asserted claims) to a host nobody approved, so a redirect fails
+	// the dial and goes through the normal backoff.
+	hc := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error {
+		return errors.New("link: coordinator redirected the websocket dial")
+	}}
 	for {
 		registered := false
-		conn, _, err := websocket.Dial(ctx, cfg.URL, nil)
+		conn, _, err := websocket.Dial(ctx, cfg.URL, &websocket.DialOptions{HTTPClient: hc})
 		if err != nil {
 			cfg.logf("link: dial: %v", err)
 		} else {

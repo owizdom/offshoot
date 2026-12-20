@@ -27,6 +27,9 @@ type job struct {
 	cancel context.CancelFunc
 	// cancelled is set when a cancel frame arrived; guarded by session.jmu.
 	cancelled bool
+	// opened is set, together with model, once the body has been opened; a
+	// job that is not yet opened is invisible to heartbeats. Guarded by jmu.
+	opened bool
 }
 
 // send marshals msg and writes it as one text frame.
@@ -165,7 +168,13 @@ func (s *session) heartbeat(seq uint64) *wire.Heartbeat {
 			}
 		}
 	}
-	serving := len(s.jobs) > 0
+	serving := false
+	for _, j := range s.jobs {
+		if j.opened {
+			serving = true
+			break
+		}
+	}
 	s.jmu.Unlock()
 
 	slots := make([]wire.Slot, 0, len(s.cfg.Models))

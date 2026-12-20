@@ -49,16 +49,21 @@ func (s *session) runJob(ctx context.Context, req wire.InferenceRequest, j *job)
 	var probe struct {
 		Model string `json:"model"`
 	}
+	model := ""
 	if json.Unmarshal(body, &probe) == nil && probe.Model != "" {
 		for _, m := range s.cfg.Models {
 			if m.ID == probe.Model {
-				s.jmu.Lock()
-				j.model = probe.Model
-				s.jmu.Unlock()
+				model = probe.Model
 				break
 			}
 		}
 	}
+	// The model and the opened flag become visible together, so a heartbeat
+	// never reports "serving" while the job's model slot still says idle.
+	s.jmu.Lock()
+	j.model = model
+	j.opened = true
+	s.jmu.Unlock()
 	if err := s.send(&wire.InferenceAccepted{RequestID: id}); err != nil {
 		return
 	}
