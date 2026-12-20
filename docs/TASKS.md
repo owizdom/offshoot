@@ -16,8 +16,10 @@ Test files (`*_test.go`) in each directory belong to the test-writer. Implemente
 
 - [x] Spec accepted (ADR 0001)
 - [x] Seam contract landed (`docs/CONTRACT.md`)
-- [ ] Failing tests landed for tracks A to D
-- [ ] Wave 1: A and B pass their tests
-- [ ] Wave 2: C and D pass their tests
-- [ ] Wave 3: E, devnet e2e against the real coordinator
-- [ ] Review: reviewer and verifier
+- [x] Failing tests landed for tracks A to E
+- [x] Wave 1: A and B pass their tests
+- [x] Wave 2: C and D pass their tests
+- [x] Wave 3: E, devnet e2e against the real coordinator
+- [x] Review: reviewer and verifier on ec84c8c, fixes at f3ecb95
+- [ ] Fresh re-review of the fix diff
+- [ ] Run on a Windows machine with an NVIDIA card (not claimed)

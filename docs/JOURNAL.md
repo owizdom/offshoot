@@ -11,12 +11,12 @@ Resume-first log. If you are resuming with no memory of this work, read the Snap
 
 ## Snapshot (rewritten at each wave boundary)
 
-- **Objective:** spec 0001, a portable Go provider node that holds a Darkbloom provider session and serves a local API with a router. Proven only against the last public coordinator on loopback.
-- **Current wave:** 0, spec and contract landed on `owizdom/spec-0001`; failing tests next.
-- **Next:** test-writer for tracks A to D, then implementer waves 1 (A, B), 2 (C, D), 3 (E).
-- **Open tracks:** A wire-seal, B engine, C link, D local, E node.
-- **Blockers:** none.
-- **Models:** orchestrator and architect on Fable 5.2; scouts on Haiku 5.5 and Sonnet 5.5; test-writer and implementer on Sonnet; reviewer on Fable; verifier on Opus.
+- **Objective:** spec 0001, a portable Go provider node that holds a Darkbloom provider session and serves a local API with a router. Proven only against the last public coordinator on a local devnet.
+- **Current wave:** 4, review fixes landed at `f3ecb95` on `owizdom/spec-0001`; one fresh re-review of the fix diff is the last gate.
+- **Next:** close the review loop, then the owner decides on a licence, a remote and a Windows GPU run.
+- **Open tracks:** none in implementation.
+- **Blockers:** none. Not done: execution on Windows; no CI (no remote yet).
+- **Models:** orchestrator and architect Fable 5.2; scouts Haiku 5.5 and Sonnet 5.5; test-writer and implementer Sonnet 5.5; reviewer Fable 5.2; verifier Opus 5.5.
 
 ## Log
 
@@ -31,4 +31,43 @@ evidence: coordinator dccc9ee0333393e70e79f189f02284f0f2767d3e builds with go1.2
 decided:  ADR 0001. Port 18080 is taken by another local process, so the harness must pick free ports. The coordinator binds all interfaces, not only loopback.
 blocked:  none
 model:    claude-fable-5-2 (orchestrator); scouts claude-haiku-5-5 (router) and claude-sonnet-5-5 (boot, wire)
+```
+
+### 2026-12-20 · waves 1 to 3, tracks A to E
+
+```
+stack:    owizdom/spec-0001
+pr:       none yet
+did:      failing tests then implementation for wire, seal, engine, attest, link, router, localapi, node, cmd/tsugiki, devnet; one commit per role
+files:    wire/, seal/, engine/, attest/, link/, router/, localapi/, node/, cmd/tsugiki/, devnet/
+evidence: at ec84c8c: go test -race -count=1 ./... ok for 9 packages, 143 RUN, 143 PASS, 0 SKIP, three runs. go test -tags devnet -count=1 -v ./devnet/ 4 PASS (TestNonStreaming, TestStreaming, TestSequentialRequests, TestConsumerCancel), three runs, against .ref/bin/coordinator built from dccc9ee0333393e70e79f189f02284f0f2767d3e (go version -m: vcs.modified=false). CGO_ENABLED=0 builds ok for windows/amd64, linux/amd64, darwin/arm64.
+decided:  the implementer for link reported a deadlock in the tests' fake engine barrier instead of working around it; the orchestrator fixed the test (commit 419f3cd). golang.org/x/sys added to go.mod so amd64 builds resolve.
+blocked:  none
+model:    claude-sonnet-5-5 (test-writers, implementers); claude-fable-5-2 (orchestrator)
+```
+
+### 2026-12-20 · AT11, live run with a real engine
+
+```
+stack:    owizdom/spec-0001 @ ec84c8c
+pr:       none yet
+did:      mlx_lm.server (mlx 0.33.0, mlx-lm 0.32.2) with mlx-community/Qwen3-0.6B-4bit as the engine, devnetup coordinator, tsugiki node; two consumer requests through the coordinator
+files:    devnet/cmd/devnetup/main.go
+evidence: non-streaming POST /v1/chat/completions -> 200, content "Grafting a tree is a process where you join a tree to another tree, often to create a larger tree.", usage 24 prompt / 29 completion. Streaming -> 15 data lines, one [DONE], text "One, two, three, four, five.", usage 20 / 15. Coordinator log: "provider registered" chip generic backend mlx-swift, "provider registered without attestation (Open Mode)", two "inference complete" lines with matching token counts.
+decided:  none
+blocked:  none
+model:    claude-fable-5-2 (orchestrator ran it)
+```
+
+### 2026-12-20 · wave 4, review and fixes
+
+```
+stack:    owizdom/spec-0001 @ f3ecb95
+pr:       none yet
+did:      reviewer and verifier on ec84c8c; fixed every in-scope confirmed finding with a regression test
+files:    link/link.go, link/session.go, link/job.go, link/redirect_test.go, link/link_test.go, link/fakecoord_test.go, localapi/localapi_test.go, docs/CONTRACT.md, docs/specs/0001-portable-provider-node.md, README.md
+evidence: F1 HIGH (reviewer and verifier, independently): websocket.Dial followed redirects, so a loopback server could carry the devnet claims to a refused host; reproduced by both. Fixed with a redirect-refusing client. TestRunDoesNotFollowRedirects fails 3/3 subtests on the old link code and passes on the fix. F2 MEDIUM: heartbeat could say serving with the slot idle, 19/40 failures under -race; fixed, 40/40 pass. F3, F4 LOW: two tests survived mutants; tightened. F5, F6 LOW: wording; the coordinator has no listen-address setting (coordinator/app/app.go:112 at dccc9ee0), stated as a limit. At f3ecb95: go test -race ./... three runs ok, 150 RUN, 0 FAIL, 0 SKIP; go test -race -count=15 ./link/ ok; devnet e2e 4 PASS three runs; windows and linux builds ok with -tags devnet.
+decided:  verifier claim 4 FALSE as worded: three field lists (wire.Hardware, wire.PrivacyCapabilities, the six true flags in attest) are line-identical to upstream's. They were written from the JSON key names in the contract by agents barred from reading .ref; a wire schema leaves little room to differ. Left as is and disclosed. Verifier claim 6 FALSE as worded: ws://user@evil.example:80@127.0.0.1 is allowed because its host parses as 127.0.0.1; the socket goes to loopback, so no change.
+blocked:  none
+model:    claude-fable-5-2 (reviewer), claude-opus-5-5 (verifier), claude-sonnet-5-5 (fixes)
 ```
