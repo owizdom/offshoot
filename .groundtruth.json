@@ -1,0 +1,13 @@
+{
+  "fastCheck": "",
+  "fastCheckTimeout": 90,
+  "stopGate": "shadow",
+  "guard": {
+    "mode": "enforce"
+  },
+  "protectedBranches": [
+    "main",
+    "master"
+  ],
+  "branchPrefix": "owizdom/"
+}
