@@ -248,11 +248,13 @@ func TestChallengeIsAnswered(t *testing.T) {
 }
 
 func TestHeartbeatsWhenIdle(t *testing.T) {
-	h := startNode(t, newFakeEngine(), func(c *link.Config) { c.HeartbeatEvery = 20 * time.Millisecond })
-	eventually(t, 4*time.Second, func() bool { return len(ofType(h.fc.snapshot(), "heartbeat")) >= 3 },
-		"fewer than 3 heartbeats")
+	h := startNode(t, newFakeEngine(), func(c *link.Config) { c.HeartbeatEvery = 40 * time.Millisecond })
+	eventually(t, 4*time.Second, func() bool { return len(ofType(h.fc.snapshot(), "heartbeat")) >= 4 },
+		"fewer than 4 heartbeats")
 	hbs := ofType(h.fc.snapshot(), "heartbeat")
-	var prev float64
+	if len(hbs) > 4 {
+		hbs = hbs[:4]
+	}
 	for i, hb := range hbs {
 		if hb["status"] != "idle" {
 			t.Errorf("heartbeat %d status = %v, want idle", i, hb["status"])
@@ -277,13 +279,30 @@ func TestHeartbeatsWhenIdle(t *testing.T) {
 			}
 		}
 		seq, _ := bc["capacity_seq"].(float64)
-		if i == 0 && seq != 1 {
-			t.Errorf("first capacity_seq = %v, want 1", seq)
+		if seq != float64(i+1) {
+			t.Errorf("heartbeat %d capacity_seq = %v, want %d", i, seq, i+1)
 		}
-		if i > 0 && seq <= prev {
-			t.Errorf("capacity_seq %v not greater than previous %v", seq, prev)
+	}
+	var reg, hbAt []time.Time
+	for _, f := range h.fc.snapshot() {
+		switch f.m["type"] {
+		case "register":
+			reg = append(reg, f.at)
+		case "heartbeat":
+			hbAt = append(hbAt, f.at)
 		}
-		prev = seq
+	}
+	if len(reg) == 0 || len(hbAt) < 4 {
+		t.Fatalf("register frames %d heartbeats %d", len(reg), len(hbAt))
+	}
+	if d := hbAt[0].Sub(reg[0]); d < 25*time.Millisecond {
+		t.Errorf("first heartbeat %v after register, want >= 25ms (one interval first)", d)
+	}
+	for i := 1; i < 4; i++ {
+		gap := hbAt[i].Sub(hbAt[i-1])
+		if gap < 20*time.Millisecond || gap > 400*time.Millisecond {
+			t.Errorf("gap before heartbeat %d = %v, want within [20ms, 400ms]", i, gap)
+		}
 	}
 }
 

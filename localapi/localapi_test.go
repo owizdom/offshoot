@@ -275,6 +275,61 @@ func hasHdr(h http.Header, k string) bool {
 	return ok
 }
 
+var requiredFwdHeaders = []string{"X-Darkbloom-Route", "Authorization", "Accept-Encoding", "User-Agent", "Content-Type", "Accept"}
+
+// assertHeaderSet checks the upstream saw every required header and nothing
+// outside the allowed set.
+func assertHeaderSet(t *testing.T, h http.Header) {
+	t.Helper()
+	allowed := map[string]bool{"Content-Length": true}
+	for _, k := range requiredFwdHeaders {
+		allowed[k] = true
+		if !hasHdr(h, k) {
+			t.Errorf("required header %s missing; got %v", k, h)
+		}
+	}
+	for k := range h {
+		if !allowed[http.CanonicalHeaderKey(k)] {
+			t.Errorf("unexpected header forwarded: %s", k)
+		}
+	}
+}
+
+func TestForwardAcceptHeader(t *testing.T) {
+	for _, tc := range []struct{ name, send, want string }{
+		{"absent", "", "*/*"},
+		{"event-stream", "text/event-stream", "text/event-stream"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			up := newStub(t, jsonReply(200, `{"ok":true}`))
+			srv := newAPI(t, localapi.Config{Engine: localEngine(), Route: router.Mine, UpstreamURL: up.URL, AccountKey: testKey})
+			req, err := http.NewRequest("POST", srv.URL+"/v1/chat/completions", strings.NewReader(chatBody))
+			if err != nil {
+				t.Fatal(err)
+			}
+			req.Header.Set("Content-Type", "application/json")
+			req.Header.Del("Accept")
+			if tc.send != "" {
+				req.Header.Set("Accept", tc.send)
+			}
+			resp, err := http.DefaultClient.Do(req)
+			if err != nil {
+				t.Fatal(err)
+			}
+			io.Copy(io.Discard, resp.Body)
+			resp.Body.Close()
+			rs := up.recs()
+			if len(rs) != 1 {
+				t.Fatalf("upstream saw %d", len(rs))
+			}
+			if vs := rs[0].Header.Values("Accept"); len(vs) != 1 || vs[0] != tc.want {
+				t.Errorf("Accept = %v, want exactly %q", vs, tc.want)
+			}
+			assertHeaderSet(t, rs[0].Header)
+		})
+	}
+}
+
 func TestForwardMineExactRequest(t *testing.T) {
 	up := newStub(t, jsonReply(200, `{"id":"up-1","object":"chat.completion"}`))
 	srv := newAPI(t, localapi.Config{Engine: localEngine(), Route: router.Mine, UpstreamURL: up.URL, AccountKey: testKey})
@@ -283,6 +338,10 @@ func TestForwardMineExactRequest(t *testing.T) {
 		"Content-Type":      "application/json; charset=utf-8",
 		"Cookie":            "session=abc",
 		"X-Custom":          "yes",
+		"Referer":           "http://example.test/",
+		"Origin":            "http://example.test",
+		"X-Api-Key":         "client-key",
+		"X-Forwarded-For":   "10.1.2.3",
 		"Authorization":     "Bearer client-secret",
 		"X-Darkbloom-Route": "network",
 	})
@@ -318,10 +377,14 @@ func TestForwardMineExactRequest(t *testing.T) {
 	if string(r.Body) != body {
 		t.Errorf("body re-encoded: %q", r.Body)
 	}
-	for _, k := range []string{"Cookie", "X-Custom"} {
+	for _, k := range []string{"Cookie", "X-Custom", "Referer", "Origin", "X-Api-Key", "X-Forwarded-For"} {
 		if hasHdr(r.Header, k) {
 			t.Errorf("%s forwarded", k)
 		}
+	}
+	assertHeaderSet(t, r.Header)
+	if got := r.Header.Get("Accept"); got != "*/*" {
+		t.Errorf("accept with no client Accept = %q, want */*", got)
 	}
 	if vs := r.Header.Values("Authorization"); len(vs) != 1 {
 		t.Errorf("authorization values %v", vs)

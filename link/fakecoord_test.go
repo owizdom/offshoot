@@ -21,6 +21,7 @@ import (
 type frame struct {
 	conn int
 	m    map[string]any
+	at   time.Time
 }
 
 type fakeCoord struct {
@@ -79,7 +80,7 @@ func (fc *fakeCoord) handle(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 		fc.mu.Lock()
-		fc.frames = append(fc.frames, frame{conn: idx, m: m})
+		fc.frames = append(fc.frames, frame{conn: idx, m: m, at: time.Now()})
 		fc.mu.Unlock()
 	}
 }
