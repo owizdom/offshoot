@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/owizdom/tsugiki/engine"
-	"github.com/owizdom/tsugiki/router"
+	"github.com/owizdom/offshoot/engine"
+	"github.com/owizdom/offshoot/router"
 )
 
 const (

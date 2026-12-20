@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/owizdom/tsugiki/wire"
+	"github.com/owizdom/offshoot/wire"
 	"golang.org/x/crypto/nacl/box"
 )
 

@@ -12,11 +12,11 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/owizdom/tsugiki/devnet"
+	"github.com/owizdom/offshoot/devnet"
 )
 
 func main() {
-	model := flag.String("model", "tsugiki/devnet", "catalog model id to seed")
+	model := flag.String("model", "offshoot/devnet", "catalog model id to seed")
 	logPath := flag.String("log", "", "coordinator log file")
 	flag.Parse()
 

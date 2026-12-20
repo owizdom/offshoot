@@ -6,16 +6,16 @@
 
 ## 1. Objective
 
-A Go program, `tsugiki`, that builds for `windows/amd64`, `linux/amd64` and `darwin/arm64` with no C toolchain and does two jobs:
+A Go program, `offshoot`, that builds for `windows/amd64`, `linux/amd64` and `darwin/arm64` with no C toolchain and does two jobs:
 
 1. Holds a provider session with a Darkbloom coordinator: registers, answers challenges, heartbeats, opens a sealed chat request, runs it on an engine, and streams sealed chunks back until completion.
 2. Serves a local OpenAI-compatible API that answers from the local engine first and passes a request on to the owner's other machines or the network under the same rules as upstream's local router.
 
-Done means: the unmodified last public coordinator (`dccc9ee0`), started locally by the devnet harness and reached over loopback, routes a consumer chat completion to tsugiki and the consumer receives the engine's tokens, streaming and non-streaming.
+Done means: the unmodified last public coordinator (`dccc9ee0`), started locally by the devnet harness and reached over loopback, routes a consumer chat completion to offshoot and the consumer receives the engine's tokens, streaming and non-streaming.
 
 ## 2. Non-goals
 
-- Serving production traffic. tsugiki holds no attester that production accepts.
+- Serving production traffic. offshoot holds no attester that production accepts.
 - Porting or copying upstream code. The upstream tree under `.ref/` is read for wire facts only.
 - A model engine. The engine is any OpenAI-compatible HTTP server (stock `mlx_lm.server` in tests).
 - Windows execution evidence. This spec claims a clean cross-compile only.
@@ -33,7 +33,7 @@ link/      provider session: register, challenge, heartbeat, jobs, reconnect
 router/    local router decisions and upstream forwarding
 localapi/  local OpenAI-compatible HTTP server
 node/      configuration and wiring
-cmd/tsugiki/  entry point
+cmd/offshoot/  entry point
 devnet/    harness that boots the pinned public coordinator, and the e2e tests
 ```
 
@@ -57,7 +57,7 @@ See `docs/CONTRACT.md` sections 2 (wire facts) and 3 (Go seams).
 | AT6 | link refusal | T | `link.Run` returns an error before dialling when the attester refuses the coordinator URL. |
 | AT7 | router decisions | T | The decision table in CONTRACT 4 holds for every route, peer class, key state and local status. |
 | AT8 | local API | T | Local model answers locally; a pass-on request reaches the stub upstream with exactly the contract headers and the original body; a `prefer` 402 is retried once as `self`; error shapes and codes match CONTRACT 4; `/v1/models` merges in contract order without duplicates. |
-| AT9 | devnet e2e, test engine | D | Real coordinator plus tsugiki plus a deterministic stub engine: a non-streaming and a streaming consumer request both return the stub's text and usage, and the stream ends with one `[DONE]`. |
+| AT9 | devnet e2e, test engine | D | Real coordinator plus offshoot plus a deterministic stub engine: a non-streaming and a streaming consumer request both return the stub's text and usage, and the stream ends with one `[DONE]`. |
 | AT10 | cross-compile | T | `CGO_ENABLED=0 go build ./...` succeeds for `windows/amd64`, `linux/amd64` and `darwin/arm64`. |
 | AT11 | devnet e2e, real engine | L | Same as AT9 with `mlx_lm.server` and `mlx-community/Qwen3-0.6B-4bit`: the consumer receives non-empty model text. |
 

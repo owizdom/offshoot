@@ -38,11 +38,11 @@ func TestCrossCompile(t *testing.T) {
 		t.Run(tg.goos+"_"+tg.goarch, func(t *testing.T) {
 			env := append(os.Environ(), "CGO_ENABLED=0", "GOOS="+tg.goos, "GOARCH="+tg.goarch)
 			// The explicit build of the binary keeps this test from passing
-			// vacuously while cmd/tsugiki has no main package.
-			bin := filepath.Join(t.TempDir(), "tsugiki.out")
+			// vacuously while cmd/offshoot has no main package.
+			bin := filepath.Join(t.TempDir(), "offshoot.out")
 			for _, args := range [][]string{
 				{"build", "./..."},
-				{"build", "-o", bin, "./cmd/tsugiki"},
+				{"build", "-o", bin, "./cmd/offshoot"},
 			} {
 				cmd := exec.Command("go", args...)
 				cmd.Dir = root

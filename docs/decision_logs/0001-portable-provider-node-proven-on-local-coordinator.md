@@ -27,7 +27,7 @@ Build option 2 first, then add the local API and router from option 1 on top of 
 ## Why
 
 - The unknown that decides feasibility is the provider session, so it is built first (rule: get to the answer first, then harden).
-- The Darkbloom licence (LICENSE sections 1 to 3 and 6) limits their code to the Darkbloom platform and permits research use. So tsugiki copies no upstream code, runs the coordinator only as a local research fixture fetched at test time, and does not use the Darkbloom name as its own.
+- The Darkbloom licence (LICENSE sections 1 to 3 and 6) limits their code to the Darkbloom platform and permits research use. So offshoot copies no upstream code, runs the coordinator only as a local research fixture fetched at test time, and does not use the Darkbloom name as its own.
 - Go cross-compiles to `windows/amd64` with no C toolchain, and MLX ships native Windows CUDA wheels since 0.32.0 (PyPI, checked 2026-12-20), so the engine stays a separate OpenAI-compatible process.
 
 ## Revisit if

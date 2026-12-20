@@ -38,8 +38,8 @@ model:    claude-fable-5-2 (orchestrator); scouts claude-haiku-5-5 (router) and 
 ```
 stack:    owizdom/spec-0001
 pr:       none yet
-did:      failing tests then implementation for wire, seal, engine, attest, link, router, localapi, node, cmd/tsugiki, devnet; one commit per role
-files:    wire/, seal/, engine/, attest/, link/, router/, localapi/, node/, cmd/tsugiki/, devnet/
+did:      failing tests then implementation for wire, seal, engine, attest, link, router, localapi, node, cmd/offshoot, devnet; one commit per role
+files:    wire/, seal/, engine/, attest/, link/, router/, localapi/, node/, cmd/offshoot/, devnet/
 evidence: at ec84c8c: go test -race -count=1 ./... ok for 9 packages, 143 RUN, 143 PASS, 0 SKIP, three runs. go test -tags devnet -count=1 -v ./devnet/ 4 PASS (TestNonStreaming, TestStreaming, TestSequentialRequests, TestConsumerCancel), three runs, against .ref/bin/coordinator built from dccc9ee0333393e70e79f189f02284f0f2767d3e (go version -m: vcs.modified=false). CGO_ENABLED=0 builds ok for windows/amd64, linux/amd64, darwin/arm64.
 decided:  the implementer for link reported a deadlock in the tests' fake engine barrier instead of working around it; the orchestrator fixed the test (commit 419f3cd). golang.org/x/sys added to go.mod so amd64 builds resolve.
 blocked:  none
@@ -51,7 +51,7 @@ model:    claude-sonnet-5-5 (test-writers, implementers); claude-fable-5-2 (orch
 ```
 stack:    owizdom/spec-0001 @ ec84c8c
 pr:       none yet
-did:      mlx_lm.server (mlx 0.33.0, mlx-lm 0.32.2) with mlx-community/Qwen3-0.6B-4bit as the engine, devnetup coordinator, tsugiki node; two consumer requests through the coordinator
+did:      mlx_lm.server (mlx 0.33.0, mlx-lm 0.32.2) with mlx-community/Qwen3-0.6B-4bit as the engine, devnetup coordinator, offshoot node; two consumer requests through the coordinator
 files:    devnet/cmd/devnetup/main.go
 evidence: non-streaming POST /v1/chat/completions -> 200, content "Grafting a tree is a process where you join a tree to another tree, often to create a larger tree.", usage 24 prompt / 29 completion. Streaming -> 15 data lines, one [DONE], text "One, two, three, four, five.", usage 20 / 15. Coordinator log: "provider registered" chip generic backend mlx-swift, "provider registered without attestation (Open Mode)", two "inference complete" lines with matching token counts.
 decided:  none
@@ -88,12 +88,25 @@ model:    claude-fable-5-2 (reviewer)
 ### 2026-12-20 · parked
 
 ```
-stack:    owizdom/spec-0001, public at github.com/owizdom/tsugiki, MIT
+stack:    owizdom/spec-0001, public at github.com/owizdom/offshoot, MIT
 pr:       none
 did:      checked the project against Eigen's 2027 direction; owner decided to park
 files:    README.md (Status section), docs/JOURNAL.md, docs/TASKS.md
-evidence: api.darkbloom.dev/v1/stats at 2026-12-20T11:43Z: 1,016 providers, utilization 0.046, queued_requests 0. install.sh:553-558 refuses any system that is not Darwin arm64. AMD blog of 2026-12-17: "Darkbloom OS installs alongside the factory Linux image"; target hundreds then thousands of machines by February 2027. Layr-Labs/darkbloom-halo-repro poc-rs/crates/wire/src/lib.rs: PROTOCOL = "darkbloom-amd/provider/v0", a different protocol from the one tsugiki speaks. Keyword search of Layr-Labs/d-inference issues for windows, linux, nvidia, cuda: no request for a non-Mac provider.
+evidence: api.darkbloom.dev/v1/stats at 2026-12-20T11:43Z: 1,016 providers, utilization 0.046, queued_requests 0. install.sh:553-558 refuses any system that is not Darwin arm64. AMD blog of 2026-12-17: "Darkbloom OS installs alongside the factory Linux image"; target hundreds then thousands of machines by February 2027. Layr-Labs/darkbloom-halo-repro poc-rs/crates/wire/src/lib.rs: PROTOCOL = "darkbloom-amd/provider/v0", a different protocol from the one offshoot speaks. Keyword search of Layr-Labs/d-inference issues for windows, linux, nvidia, cuda: no request for a non-Mac provider.
 decided:  parked. The network is short of demand, not machines; admission is App Attest only; Eigen builds its own non-Mac node on another track. No further features. The repository stays public as a reference.
 blocked:  nothing
 model:    claude-fable-5-2 (orchestrator)
+```
+
+### 2026-12-20 · renamed to offshoot
+
+```
+stack:    owizdom/spec-0001, public at github.com/owizdom/offshoot, MIT
+pr:       none
+did:      renamed the project from its first name, tsugiki, to offshoot at the owner's request: module path, cmd/offshoot, OFFSHOOT_ACCOUNT_KEY, User-Agent, docs and both images
+files:    every tracked file that carried the name; cmd/tsugiki moved to cmd/offshoot
+evidence: go build ./... and go test ./... pass after the rename
+decided:  earlier entries now read "offshoot" where they were written as "tsugiki"
+blocked:  nothing
+model:    claude-fable-5-2
 ```

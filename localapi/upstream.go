@@ -30,7 +30,7 @@ func (s *server) newUpstream(ctx context.Context, method, path, route string, bo
 	}
 	req.Header.Set("Authorization", "Bearer "+s.cfg.AccountKey)
 	req.Header.Set("Accept-Encoding", "identity")
-	req.Header.Set("User-Agent", "tsugiki-local-router/"+version)
+	req.Header.Set("User-Agent", "offshoot-local-router/"+version)
 	ct, accept := "application/json", "*/*"
 	if v := in.Get("Content-Type"); v != "" {
 		ct = v

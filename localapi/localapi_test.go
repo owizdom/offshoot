@@ -11,9 +11,9 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/owizdom/tsugiki/engine"
-	"github.com/owizdom/tsugiki/localapi"
-	"github.com/owizdom/tsugiki/router"
+	"github.com/owizdom/offshoot/engine"
+	"github.com/owizdom/offshoot/localapi"
+	"github.com/owizdom/offshoot/router"
 )
 
 var _ http.Handler = localapi.New(localapi.Config{})
@@ -368,7 +368,7 @@ func TestForwardMineExactRequest(t *testing.T) {
 	if got := r.Header.Get("Accept-Encoding"); got != "identity" {
 		t.Errorf("accept-encoding %q", got)
 	}
-	if got := r.Header.Get("User-Agent"); !strings.HasPrefix(got, "tsugiki-local-router/") {
+	if got := r.Header.Get("User-Agent"); !strings.HasPrefix(got, "offshoot-local-router/") {
 		t.Errorf("user-agent %q", got)
 	}
 	if got := r.Header.Get("Content-Type"); got != "application/json; charset=utf-8" {

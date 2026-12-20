@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/owizdom/tsugiki/engine"
+	"github.com/owizdom/offshoot/engine"
 )
 
 var jsonUnmarshal = json.Unmarshal
@@ -65,7 +65,7 @@ func (s *server) serveLocal(w http.ResponseWriter, r *http.Request, body []byte,
 		return
 	}
 	out := map[string]any{
-		"id":      fmt.Sprintf("chatcmpl-tsugiki-%d", completionSeq.Add(1)),
+		"id":      fmt.Sprintf("chatcmpl-offshoot-%d", completionSeq.Add(1)),
 		"object":  "chat.completion",
 		"created": time.Now().Unix(),
 		"model":   model,

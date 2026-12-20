@@ -4,7 +4,7 @@
 </style>
 <rect width="1500" height="480" fill="#F6F1E7"/>
 
-<!-- mark: a scion grafted onto a rootstock -->
+<!-- mark: a new branch growing from a stem -->
 <g>
   <line x1="215" y1="404" x2="385" y2="404" stroke="#2C2C2A" stroke-width="8" stroke-linecap="round"/>
   <polygon points="281,404 319,404 319,250 281,292" fill="#2C2C2A"/>
@@ -19,7 +19,7 @@
   <rect x="270" y="284" width="60" height="10" rx="5" fill="#D9982F"/>
 </g>
 
-<text x="520" y="236" font-size="132" font-weight="700" fill="#2C2C2A" letter-spacing="-3">tsugiki</text>
-<text x="526" y="312" font-size="44" font-weight="600" fill="#0F6E56">接ぎ木<tspan fill="#5F5E5A" font-weight="400" dx="18">·</tspan><tspan fill="#5F5E5A" font-weight="400" dx="18">grafting</tspan></text>
+<text x="520" y="236" font-size="132" font-weight="700" fill="#2C2C2A" letter-spacing="-3">offshoot</text>
+<text x="526" y="312" font-size="44" font-weight="600" fill="#0F6E56">a new branch from the side</text>
 <text x="526" y="374" font-size="30" fill="#5F5E5A">A portable provider node for the Darkbloom protocol, in Go.</text>
 </svg>

@@ -8,7 +8,7 @@ import (
 	"net"
 	"net/url"
 
-	"github.com/owizdom/tsugiki/wire"
+	"github.com/owizdom/offshoot/wire"
 )
 
 // Claims are the platform facts reported at register time and in every
@@ -82,6 +82,6 @@ func (devnet) Claims() Claims {
 // not a real signature; it only proves the challenge was seen, and is valid
 // only for a local devnet coordinator.
 func (devnet) Sign(nonce string) (string, error) {
-	sum := sha256.Sum256([]byte("tsugiki-devnet:" + nonce))
+	sum := sha256.Sum256([]byte("offshoot-devnet:" + nonce))
 	return base64.StdEncoding.EncodeToString(sum[:]), nil
 }

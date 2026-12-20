@@ -32,7 +32,7 @@
 <g class="cg">
   <rect x="40" y="218" width="700" height="344" rx="12"/>
 </g>
-<text class="tt" x="390" y="244" text-anchor="middle">tsugiki node</text>
+<text class="tt" x="390" y="244" text-anchor="middle">offshoot node</text>
 
 <!-- outside actors -->
 <g class="cb" text-anchor="middle">
@@ -111,7 +111,7 @@
 <!-- legend -->
 <text class="tt" x="900" y="486">Legend</text>
 <g class="ct"><rect x="900" y="502" width="16" height="16" rx="3"/></g>
-<text class="ts" x="926" y="515">tsugiki package</text>
+<text class="ts" x="926" y="515">offshoot package</text>
 <g class="ca"><rect x="900" y="530" width="16" height="16" rx="3"/></g>
 <text class="ts" x="926" y="543">seam meant to be replaced</text>
 <g class="cb"><rect x="900" y="558" width="16" height="16" rx="3"/></g>

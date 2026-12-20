@@ -18,10 +18,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owizdom/tsugiki/node"
+	"github.com/owizdom/offshoot/node"
 )
 
-const stubText = "tsugiki grafts a branch onto new rootstock"
+const stubText = "offshoot grafts a branch onto new rootstock"
 
 var (
 	testNet     *Net
@@ -92,7 +92,7 @@ func TestMain(m *testing.M) {
 
 func runMain(m *testing.M) int {
 	var err error
-	coordLogDir, err = os.MkdirTemp("", "tsugiki-devnet-")
+	coordLogDir, err = os.MkdirTemp("", "offshoot-devnet-")
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "mkdirtemp:", err)
 		return 1
@@ -103,14 +103,14 @@ func runMain(m *testing.M) int {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	testNet, err = Start(ctx, Options{ModelID: "tsugiki/devnet-stub", LogPath: coordLog})
+	testNet, err = Start(ctx, Options{ModelID: "offshoot/devnet-stub", LogPath: coordLog})
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "devnet.Start:", err, "log:", coordLog)
 		return 1
 	}
 	defer testNet.Stop()
 
-	stub := newStub("tsugiki/devnet-stub")
+	stub := newStub("offshoot/devnet-stub")
 	defer stub.Close()
 
 	nodeDone := make(chan struct{})

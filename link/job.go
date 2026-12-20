@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/owizdom/tsugiki/engine"
-	"github.com/owizdom/tsugiki/seal"
-	"github.com/owizdom/tsugiki/wire"
+	"github.com/owizdom/offshoot/engine"
+	"github.com/owizdom/offshoot/seal"
+	"github.com/owizdom/offshoot/wire"
 )
 
 func (s *session) startJob(req wire.InferenceRequest) {

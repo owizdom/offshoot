@@ -1,4 +1,4 @@
-# Gates between tsugiki and production
+# Gates between offshoot and production
 
 The devnet proves the protocol and the data path. It does not prove admission. This page lists every check the public coordinator (`dccc9ee0`, 2026-10-06) applies before it routes text to a provider, what the devnet does about each, and what a real non-Apple deployment would need.
 
@@ -11,7 +11,7 @@ These are self-asserted by `attest.Devnet()`. They are true of no Windows machin
 | Claim on the wire | What the coordinator does with it | What a real attester needs |
 |---|---|---|
 | `backend: "mlx-swift"` | Only this backend is routable, and an empty runtime manifest passes it | A backend name for non-Apple runtimes that the coordinator recognises, with its own runtime manifest |
-| `privacy_capabilities.text_backend_inprocess` | Required true for private text | tsugiki runs the engine as a separate process. Either the engine moves in-process or the policy accepts an attested local engine |
+| `privacy_capabilities.text_backend_inprocess` | Required true for private text | offshoot runs the engine as a separate process. Either the engine moves in-process or the policy accepts an attested local engine |
 | `privacy_capabilities.text_proxy_disabled` | Required true | A measured configuration with no proxy path |
 | `privacy_capabilities.sip_enabled` and challenge `sip_enabled` | Required true; set only by a passing challenge | Windows has no System Integrity Protection. The nearest controls are HVCI and a locked-down code integrity policy, and the coordinator would need to accept evidence of them |
 | challenge `secure_boot_enabled` | Required true | Windows Secure Boot state, backed by TPM measurements and a quote the coordinator can verify |
@@ -40,7 +40,7 @@ Read from upstream documentation at `4510163c` (2026-12-17). The code is private
 - **App Attest is the only authorisation path.** `docs/architecture/security/provider-trust.md:5`. A provider without it has no fallback, including for the owner's own requests (`docs/reports/security/2026-09-15-app-attest-self-route-enforcement.md`).
 - **Code attestation is enforced.** The live `/v1/stats` endpoint reported `code_attestation_enforced: true` on 2026-12-20. The devnet leaves it off.
 - **Account linking.** A provider serves its owner's self-route requests only when linked to the owner's account. The devnet has no way to mint that link, so it tests public routing only.
-- **Newer protocol fields.** The December protocol reference lists fields this snapshot does not have. tsugiki ignores unknown inbound keys and sends none of the newer ones.
+- **Newer protocol fields.** The December protocol reference lists fields this snapshot does not have. offshoot ignores unknown inbound keys and sends none of the newer ones.
 
 ## Shortest path to a real deployment
 

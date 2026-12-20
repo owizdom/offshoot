@@ -3,7 +3,7 @@ package attest_test
 import (
 	"testing"
 
-	"github.com/owizdom/tsugiki/attest"
+	"github.com/owizdom/offshoot/attest"
 )
 
 func TestDevnetName(t *testing.T) {

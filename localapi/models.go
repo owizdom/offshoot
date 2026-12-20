@@ -6,7 +6,7 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/owizdom/tsugiki/router"
+	"github.com/owizdom/offshoot/router"
 )
 
 type modelEntry struct {

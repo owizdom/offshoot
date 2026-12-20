@@ -1,4 +1,4 @@
-// Command tsugiki runs a Windows-friendly Darkbloom-style provider node.
+// Command offshoot runs a Windows-friendly Darkbloom-style provider node.
 package main
 
 import (
@@ -9,8 +9,8 @@ import (
 	"os"
 	"os/signal"
 
-	"github.com/owizdom/tsugiki/node"
-	"github.com/owizdom/tsugiki/router"
+	"github.com/owizdom/offshoot/node"
+	"github.com/owizdom/offshoot/router"
 )
 
 const version = "0.1.0"
@@ -31,17 +31,17 @@ func main() {
 	switch router.Route(*route) {
 	case router.Local, router.Mine, router.MineFirst:
 	default:
-		log.Fatalf("tsugiki: unknown -route %q", *route)
+		log.Fatalf("offshoot: unknown -route %q", *route)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	err := node.Run(ctx, node.Config{
 		CoordinatorURL: *coord, EngineURL: *eng, Listen: *listen,
 		Route: router.Route(*route), UpstreamURL: *upstream,
-		AccountKey: os.Getenv("TSUGIKI_ACCOUNT_KEY"), MemoryGB: *mem, Version: version,
+		AccountKey: os.Getenv("OFFSHOOT_ACCOUNT_KEY"), MemoryGB: *mem, Version: version,
 		Logf: log.Printf,
 	})
 	if err != nil && ctx.Err() == nil {
-		log.Fatalf("tsugiki: %v", err)
+		log.Fatalf("offshoot: %v", err)
 	}
 }

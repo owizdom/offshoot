@@ -107,7 +107,7 @@ func writeCatalog(dir, modelID, version string) error {
 	}
 	contents := map[string][]byte{
 		"config.json":       []byte(`{"model_type":"stub"}`),
-		"model.safetensors": []byte("tsugiki devnet stub weights"),
+		"model.safetensors": []byte("offshoot devnet stub weights"),
 	}
 	roles := map[string]string{"config.json": "config", "model.safetensors": "weights"}
 	var files []manifestFile
@@ -189,7 +189,7 @@ func Start(ctx context.Context, opts Options) (n *Net, err error) {
 			n = nil
 		}
 	}()
-	if n.tmpDir, err = os.MkdirTemp("", "tsugiki-cdn-"); err != nil {
+	if n.tmpDir, err = os.MkdirTemp("", "offshoot-cdn-"); err != nil {
 		return n, err
 	}
 	const version = "1"
@@ -206,7 +206,7 @@ func Start(ctx context.Context, opts Options) (n *Net, err error) {
 	if opts.LogPath != "" {
 		n.logFile, err = os.Create(opts.LogPath)
 	} else {
-		n.logFile, err = os.CreateTemp("", "tsugiki-coordinator-*.log")
+		n.logFile, err = os.CreateTemp("", "offshoot-coordinator-*.log")
 	}
 	if err != nil {
 		return n, err
@@ -267,7 +267,7 @@ func Start(ctx context.Context, opts Options) (n *Net, err error) {
 	if err != nil {
 		return n, err
 	}
-	code := "tsugiki-" + randHex(8)
+	code := "offshoot-" + randHex(8)
 	if err = call(ctx, n.AdminKey, n.BaseURL+"/v1/admin/invite-codes",
 		map[string]any{"code": code, "amount_usd": 10, "max_uses": 1}, 201); err != nil {
 		return n, err

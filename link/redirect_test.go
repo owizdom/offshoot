@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/owizdom/tsugiki/attest"
-	"github.com/owizdom/tsugiki/link"
+	"github.com/owizdom/offshoot/attest"
+	"github.com/owizdom/offshoot/link"
 )
 
 func TestRunDoesNotFollowRedirects(t *testing.T) {

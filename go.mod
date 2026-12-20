@@ -1,4 +1,4 @@
-module github.com/owizdom/tsugiki
+module github.com/owizdom/offshoot
 
 go 1.26.0
 

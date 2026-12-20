@@ -97,11 +97,11 @@ NaCl `crypto_box` (X25519, XSalsa20-Poly1305). Keys are 32 raw bytes, base64 sta
 
 ### 2.6 Devnet claims
 
-The public coordinator routes text only to a provider that reports all of: `backend: "mlx-swift"`, a valid `public_key`, `encrypted_response_chunks: true`, all six `privacy_capabilities` true, and challenge answers with `sip_enabled: true` and `secure_boot_enabled: true`. tsugiki cannot back these on Windows. They come only from the devnet attester, which refuses any coordinator URL whose host is not loopback.
+The public coordinator routes text only to a provider that reports all of: `backend: "mlx-swift"`, a valid `public_key`, `encrypted_response_chunks: true`, all six `privacy_capabilities` true, and challenge answers with `sip_enabled: true` and `secure_boot_enabled: true`. offshoot cannot back these on Windows. They come only from the devnet attester, which refuses any coordinator URL whose host is not loopback.
 
 ## 3. Go seams
 
-Module `github.com/owizdom/tsugiki`. Signatures below are binding; unexported detail is the implementer's.
+Module `github.com/owizdom/offshoot`. Signatures below are binding; unexported detail is the implementer's.
 
 ```go
 package wire
@@ -310,7 +310,7 @@ Decision (`router.Decide`):
 Upstream request:
 
 - URL is `UpstreamURL` plus the `/v1/...` form of the path. Method POST. Body is the original bytes, unchanged.
-- Headers sent: `X-Darkbloom-Route`, `Authorization: Bearer <key>`, `Accept-Encoding: identity`, `User-Agent: tsugiki-local-router/<version>`, the client's `Content-Type` (default `application/json`) and `Accept` (default `*/*`). No other client header is forwarded.
+- Headers sent: `X-Darkbloom-Route`, `Authorization: Bearer <key>`, `Accept-Encoding: identity`, `User-Agent: offshoot-local-router/<version>`, the client's `Content-Type` (default `application/json`) and `Accept` (default `*/*`). No other client header is forwarded.
 - A 2xx response is relayed as it arrives, including SSE.
 - Redirects are not followed.
 
@@ -352,7 +352,7 @@ type Config struct {
 func Run(ctx context.Context, cfg Config) error
 ```
 
-`cmd/tsugiki` maps flags (`-coordinator`, `-engine`, `-listen`, `-route`, `-upstream`, `-memory-gb`) and the environment variable `TSUGIKI_ACCOUNT_KEY` to `node.Config` and calls `node.Run`. `tsugiki -version` prints the version.
+`cmd/offshoot` maps flags (`-coordinator`, `-engine`, `-listen`, `-route`, `-upstream`, `-memory-gb`) and the environment variable `OFFSHOOT_ACCOUNT_KEY` to `node.Config` and calls `node.Run`. `offshoot -version` prints the version.
 
 ```go
 //go:build devnet

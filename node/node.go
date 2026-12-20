@@ -8,13 +8,13 @@ import (
 	"runtime"
 	"time"
 
-	"github.com/owizdom/tsugiki/attest"
-	"github.com/owizdom/tsugiki/engine"
-	"github.com/owizdom/tsugiki/link"
-	"github.com/owizdom/tsugiki/localapi"
-	"github.com/owizdom/tsugiki/router"
-	"github.com/owizdom/tsugiki/seal"
-	"github.com/owizdom/tsugiki/wire"
+	"github.com/owizdom/offshoot/attest"
+	"github.com/owizdom/offshoot/engine"
+	"github.com/owizdom/offshoot/link"
+	"github.com/owizdom/offshoot/localapi"
+	"github.com/owizdom/offshoot/router"
+	"github.com/owizdom/offshoot/seal"
+	"github.com/owizdom/offshoot/wire"
 )
 
 // Config selects which parts of the node run.

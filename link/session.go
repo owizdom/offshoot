@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/owizdom/tsugiki/wire"
+	"github.com/owizdom/offshoot/wire"
 )
 
 const writeTimeout = 10 * time.Second

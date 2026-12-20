@@ -8,10 +8,10 @@ import (
 	"time"
 
 	"github.com/coder/websocket"
-	"github.com/owizdom/tsugiki/attest"
-	"github.com/owizdom/tsugiki/engine"
-	"github.com/owizdom/tsugiki/seal"
-	"github.com/owizdom/tsugiki/wire"
+	"github.com/owizdom/offshoot/attest"
+	"github.com/owizdom/offshoot/engine"
+	"github.com/owizdom/offshoot/seal"
+	"github.com/owizdom/offshoot/wire"
 )
 
 // Config configures Run.

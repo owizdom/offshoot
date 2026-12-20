@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-const nodeStubText = "tsugiki grafts a branch onto new rootstock"
+const nodeStubText = "offshoot grafts a branch onto new rootstock"
 
 func newStub(model string) *httptest.Server {
 	mux := http.NewServeMux()
