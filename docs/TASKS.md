@@ -22,4 +22,4 @@ Test files (`*_test.go`) in each directory belong to the test-writer. Implemente
 - [x] Wave 3: E, devnet e2e against the real coordinator
 - [x] Review: reviewer and verifier on ec84c8c, fixes at f3ecb95
 - [x] Fresh re-review of the fix diff: no in-scope finding
-- [ ] Run on a Windows machine with an NVIDIA card (not claimed)
+- [x] Parked on 2026-12-20 by the owner. Not done and not claimed: a run on a Windows machine with an NVIDIA card

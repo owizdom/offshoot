@@ -8,6 +8,12 @@ tsugiki is a provider node for the Darkbloom inference network that does not nee
 
 Darkbloom's own provider is written in Swift on Apple frameworks. tsugiki is an independent implementation of the same wire protocol, built to answer one question: can a machine that is not a Mac hold a provider session at all? It can.
 
+## Status
+
+Parked on 20 December 2026. The proof is complete and the code is not under active development.
+
+Darkbloom's own route to machines that are not Macs is Darkbloom OS, announced with AMD on 17 December 2026: a sealed system that installs beside the factory Linux on AMD Ryzen AI Halo and proves its boot to the coordinator. That is the path to follow for the production network. tsugiki stays public under MIT as a working reference for the October 2026 provider protocol and as a starting point for anyone who wants to fork it. `docs/GATES.md` lists what a fork would still have to solve.
+
 ## Architecture
 
 ![Architecture](docs/assets/architecture.png)

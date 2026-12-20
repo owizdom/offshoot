@@ -12,10 +12,10 @@ Resume-first log. If you are resuming with no memory of this work, read the Snap
 ## Snapshot (rewritten at each wave boundary)
 
 - **Objective:** spec 0001, a portable Go provider node that holds a Darkbloom provider session and serves a local API with a router. Proven only against the last public coordinator on a local devnet.
-- **Current wave:** 4, review fixes landed at `f3ecb95` on `owizdom/spec-0001`; review loop closed with no in-scope finding.
-- **Next:** the owner decides on a licence, a remote and a Windows GPU run.
-- **Open tracks:** none in implementation.
-- **Blockers:** none. Not done: execution on Windows; no CI (no remote yet).
+- **Current wave:** none. PARKED on 2026-12-20 by the owner's decision. Code is at `f3ecb95`; review loop closed with no in-scope finding.
+- **Next:** nothing planned. Reopen only on the owner's word.
+- **Open tracks:** none.
+- **Blockers:** none. Not done and not claimed: execution on Windows or on an NVIDIA card; no production path; no CI.
 - **Models:** orchestrator and architect Fable 5.2; scouts Haiku 5.5 and Sonnet 5.5; test-writer and implementer Sonnet 5.5; reviewer Fable 5.2; verifier Opus 5.5.
 
 ## Log
@@ -83,4 +83,17 @@ evidence: reviewer: no in-scope finding. New redirect test fails 3/3 on the old 
 decided:  loop closed. Out-of-scope follow-ups, not fixed: the heartbeat cadence test allows gaps up to 400 ms for a 40 ms interval; a job naming an unadvertised model reports serving with every slot idle; the no-upstream model_not_found sentence has no test; localapi with an empty Route forwards as self when called directly; version longer than 128 bytes is not rejected; heartbeat stats are always zero; a session rejected after register reconnects forever; go.mod marks direct dependencies indirect.
 blocked:  no CI (no remote). Execution on Windows not done.
 model:    claude-fable-5-2 (reviewer)
+```
+
+### 2026-12-20 · parked
+
+```
+stack:    owizdom/spec-0001, public at github.com/owizdom/tsugiki, MIT
+pr:       none
+did:      checked the project against Eigen's 2027 direction; owner decided to park
+files:    README.md (Status section), docs/JOURNAL.md, docs/TASKS.md
+evidence: api.darkbloom.dev/v1/stats at 2026-12-20T11:43Z: 1,016 providers, utilization 0.046, queued_requests 0. install.sh:553-558 refuses any system that is not Darwin arm64. AMD blog of 2026-12-17: "Darkbloom OS installs alongside the factory Linux image"; target hundreds then thousands of machines by February 2027. Layr-Labs/darkbloom-halo-repro poc-rs/crates/wire/src/lib.rs: PROTOCOL = "darkbloom-amd/provider/v0", a different protocol from the one tsugiki speaks. Keyword search of Layr-Labs/d-inference issues for windows, linux, nvidia, cuda: no request for a non-Mac provider.
+decided:  parked. The network is short of demand, not machines; admission is App Attest only; Eigen builds its own non-Mac node on another track. No further features. The repository stays public as a reference.
+blocked:  nothing
+model:    claude-fable-5-2 (orchestrator)
 ```
