@@ -11,7 +11,7 @@ A Go program, `tsugiki`, that builds for `windows/amd64`, `linux/amd64` and `dar
 1. Holds a provider session with a Darkbloom coordinator: registers, answers challenges, heartbeats, opens a sealed chat request, runs it on an engine, and streams sealed chunks back until completion.
 2. Serves a local OpenAI-compatible API that answers from the local engine first and passes a request on to the owner's other machines or the network under the same rules as upstream's local router.
 
-Done means: the unmodified last public coordinator (`dccc9ee0`), started on loopback by the devnet harness, routes a consumer chat completion to tsugiki and the consumer receives the engine's tokens, streaming and non-streaming.
+Done means: the unmodified last public coordinator (`dccc9ee0`), started locally by the devnet harness and reached over loopback, routes a consumer chat completion to tsugiki and the consumer receives the engine's tokens, streaming and non-streaming.
 
 ## 2. Non-goals
 

@@ -46,7 +46,7 @@ Unit tests need only Go:
 go test ./...
 ```
 
-The end-to-end tests fetch and build the public coordinator at a pinned commit, then run it on loopback:
+The end-to-end tests fetch and build the public coordinator at a pinned commit, then run it locally. The coordinator binary listens on every network interface while the tests run, so run them on a network you trust:
 
 ```
 bash devnet/fetch-coordinator.sh
@@ -61,6 +61,6 @@ go run ./cmd/tsugiki -engine http://127.0.0.1:8081 -listen 127.0.0.1:8001
 
 ## Licence boundary
 
-Darkbloom's source is published under the Darkbloom License Agreement, which limits that code to the Darkbloom platform and permits research use. tsugiki contains none of that code. The coordinator is fetched at test time into a directory git ignores, and it runs only on loopback as a research fixture. "Darkbloom" is a trademark of Eigen Labs; tsugiki is not affiliated with or endorsed by Eigen Labs.
+Darkbloom's source is published under the Darkbloom License Agreement, which limits that code to the Darkbloom platform and permits research use. tsugiki contains none of that code. The coordinator is fetched at test time into a directory git ignores, and it runs only as a local research fixture. "Darkbloom" is a trademark of Eigen Labs; tsugiki is not affiliated with or endorsed by Eigen Labs.
 
 tsugiki itself has no licence file yet, so all rights are reserved until one is added.

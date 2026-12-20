@@ -322,7 +322,7 @@ Local API responses:
 - `GET /v1/models`: local models (`owned_by: "this-pc"`), then the upstream `self` list (`owned_by: "mine"`), then, only for `mine-first` on a loopback peer, the network list (`owned_by: "darkbloom"`). Each id appears once, first occurrence wins. A failed upstream list is treated as empty.
 - `POST /v1/chat/completions`: served by the engine when the requested model is one of the engine's models; otherwise the local status is 404 and the decision applies. A non-streaming request is answered with one JSON `chat.completion` object assembled from the engine's events; a streaming request relays the events as SSE and ends with `data: [DONE]`.
 - Error body shape: `{"error":{"message":..., "type":..., "code":...}}`; `type` is `server_error` for status 500 and above, else `invalid_request_error`.
-- Route is `mine` or `mine-first` with no key: the local status, code `account_key_needed`.
+- Route is `mine` or `mine-first`, an upstream is configured and no key is saved: the local status, code `account_key_needed`. With no upstream configured the answer is `model_not_found`.
 - Upstream unreachable: 502, code `darkbloom_unreachable`.
 - Upstream 401 or 403: 502, code `account_key_refused`.
 - Other upstream errors: status and body relayed, with any occurrence of the account key replaced by `[account key]`.
@@ -369,12 +369,14 @@ type Net struct {
     AdminKey    string // bearer for the consumer API, funded
     ModelID     string
 }
-// Start boots the pinned public coordinator on free loopback ports with an
+// Start boots the pinned public coordinator on free ports with an
 // in-memory store, serves a model manifest from a local static server,
 // registers ModelID in the catalog and funds the admin account.
 func Start(ctx context.Context, opts Options) (*Net, error)
 func (n *Net) Stop()
 ```
+
+Known limit: the coordinator binary has no listen-address setting (it binds `:<port>` on every interface), so while the harness runs, other machines on the same network can reach it. The harness talks to it over `127.0.0.1` only and stops it when the tests end.
 
 Measured boot recipe (JOURNAL 2026-12-20): environment `EIGENINFERENCE_ALLOW_MEMORY_STORE=true`, `EIGENINFERENCE_DEPLOYMENT_ENVIRONMENT=development`, `EIGENINFERENCE_ADMIN_KEY=<key>`, `EIGENINFERENCE_MIN_TRUST=none`, `EIGENINFERENCE_PORT=<port>`, `MODEL_REGISTRY_CDN_BASE_URL=http://127.0.0.1:<cdn port>`. Ready when `GET /health` is 200.
 
