@@ -1,10 +1,27 @@
 # tsugiki
 
+![tsugiki](docs/assets/banner.png)
+
 接ぎ木, "grafting": joining a branch onto a different rootstock so it grows there.
 
 tsugiki is a provider node for the Darkbloom inference network that does not need a Mac. It is written in Go, uses no C toolchain, and builds for Windows, Linux and macOS from one source tree. The model runs in a separate engine process, so an NVIDIA machine can serve the same MLX model files the Mac fleet serves.
 
 Darkbloom's own provider is written in Swift on Apple frameworks. tsugiki is an independent implementation of the same wire protocol, built to answer one question: can a machine that is not a Mac hold a provider session at all? It can.
+
+## Architecture
+
+![Architecture](docs/assets/architecture.png)
+
+Stack: Go, `coder/websocket`, `x/crypto/nacl/box`, and any OpenAI-compatible engine such as `mlx_lm.server`.
+
+### How it works
+
+1. Register. The node dials the coordinator over a WebSocket and registers its public key, its models and its attestation claims.
+2. Stay admitted. It answers each attestation challenge and sends heartbeats that report its status and slots.
+3. Open. A chat request arrives sealed to the node's key, and the node opens it.
+4. Run. The engine adapter sends the request to the engine process and reads tokens as they stream.
+5. Seal. Each chunk is sealed to the request's key and streamed back, and the job ends with its token usage.
+6. Serve locally. Apps on the same machine call the local API. The router answers from the local engine first and forwards upstream when it cannot.
 
 ## What works
 
@@ -63,4 +80,4 @@ go run ./cmd/tsugiki -engine http://127.0.0.1:8081 -listen 127.0.0.1:8001
 
 Darkbloom's source is published under the Darkbloom License Agreement, which limits that code to the Darkbloom platform and permits research use. tsugiki contains none of that code. The coordinator is fetched at test time into a directory git ignores, and it runs only as a local research fixture. "Darkbloom" is a trademark of Eigen Labs; tsugiki is not affiliated with or endorsed by Eigen Labs.
 
-tsugiki itself has no licence file yet, so all rights are reserved until one is added.
+tsugiki itself is under the MIT licence; see `LICENSE`.
