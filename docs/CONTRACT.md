@@ -328,3 +328,58 @@ Local API responses:
 - Other upstream errors: status and body relayed, with any occurrence of the account key replaced by `[account key]`.
 - Local model missing and nothing forwarded: 404, code `model_not_found`.
 - Request body over 32 MiB: 413.
+
+## 5. Node and devnet seams (track E)
+
+```go
+package node
+
+type Config struct {
+    CoordinatorURL string       // ws://127.0.0.1:port/ws/provider ; "" disables the provider session
+    EngineURL      string       // OpenAI-compatible engine, for example http://127.0.0.1:8081
+    Listen         string       // local API address, for example 127.0.0.1:8001 ; "" disables it
+    Route          router.Route // default router.Local
+    UpstreamURL    string       // for the local router; "" disables forwarding
+    AccountKey     string
+    MemoryGB       int          // reported hardware memory; default 16
+    Version        string
+    Logf           func(format string, args ...any)
+}
+// Run starts the provider session and the local API that cfg enables and
+// blocks until ctx is cancelled or one of them fails. The advertised models
+// are the engine's models. The attester is attest.Devnet(). Keys are
+// generated in memory at start.
+func Run(ctx context.Context, cfg Config) error
+```
+
+`cmd/tsugiki` maps flags (`-coordinator`, `-engine`, `-listen`, `-route`, `-upstream`, `-memory-gb`) and the environment variable `TSUGIKI_ACCOUNT_KEY` to `node.Config` and calls `node.Run`. `tsugiki -version` prints the version.
+
+```go
+//go:build devnet
+package devnet
+
+type Options struct {
+    CoordinatorBin string // default: <repo>/.ref/bin/coordinator
+    ModelID        string // catalog id to seed
+    LogPath        string // coordinator log file; "" means a temp file
+}
+type Net struct {
+    BaseURL     string // http://127.0.0.1:<port>
+    ProviderURL string // ws://127.0.0.1:<port>/ws/provider
+    AdminKey    string // bearer for the consumer API, funded
+    ModelID     string
+}
+// Start boots the pinned public coordinator on free loopback ports with an
+// in-memory store, serves a model manifest from a local static server,
+// registers ModelID in the catalog and funds the admin account.
+func Start(ctx context.Context, opts Options) (*Net, error)
+func (n *Net) Stop()
+```
+
+Measured boot recipe (JOURNAL 2026-12-20): environment `EIGENINFERENCE_ALLOW_MEMORY_STORE=true`, `EIGENINFERENCE_DEPLOYMENT_ENVIRONMENT=development`, `EIGENINFERENCE_ADMIN_KEY=<key>`, `EIGENINFERENCE_MIN_TRUST=none`, `EIGENINFERENCE_PORT=<port>`, `MODEL_REGISTRY_CDN_BASE_URL=http://127.0.0.1:<cdn port>`. Ready when `GET /health` is 200.
+
+Catalog seed: the static server holds `v2/<slug>/<version>/manifest.json` and the listed files. `<slug>` is the model id with every character outside `[0-9A-Za-z._-]` replaced by `-`, trimmed of leading and trailing `-`, then `--` and the first 12 hex characters of SHA-256 of the model id. The manifest is `{schema_version: 1, model_id, version, r2_prefix: "v2/<slug>/<version>", files: [{path, size_bytes, sha256, role}], file_count, total_size_bytes, aggregate_sha256}` with files sorted by path and `aggregate_sha256` the SHA-256 of the files' raw digests concatenated in that order. Then `POST /v1/admin/models/register` with bearer admin key and `{model_id, version, display_name, quantization, max_context_length, max_output_length, min_ram_gb: 1, input_price: 1000, output_price: 1000, promote: true}` returns 200.
+
+Balance: `POST /v1/admin/invite-codes` `{code, amount_usd: 10, max_uses: 1}` returns 201, then `POST /v1/invite/redeem` `{code}` returns 200. Both with the admin bearer.
+
+Consumer request: `POST /v1/chat/completions` with the admin bearer. With no provider it answers 429 "no provider ... available".
