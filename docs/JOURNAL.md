@@ -12,8 +12,8 @@ Resume-first log. If you are resuming with no memory of this work, read the Snap
 ## Snapshot (rewritten at each wave boundary)
 
 - **Objective:** spec 0001, a portable Go provider node that holds a Darkbloom provider session and serves a local API with a router. Proven only against the last public coordinator on a local devnet.
-- **Current wave:** 4, review fixes landed at `f3ecb95` on `owizdom/spec-0001`; one fresh re-review of the fix diff is the last gate.
-- **Next:** close the review loop, then the owner decides on a licence, a remote and a Windows GPU run.
+- **Current wave:** 4, review fixes landed at `f3ecb95` on `owizdom/spec-0001`; review loop closed with no in-scope finding.
+- **Next:** the owner decides on a licence, a remote and a Windows GPU run.
 - **Open tracks:** none in implementation.
 - **Blockers:** none. Not done: execution on Windows; no CI (no remote yet).
 - **Models:** orchestrator and architect Fable 5.2; scouts Haiku 5.5 and Sonnet 5.5; test-writer and implementer Sonnet 5.5; reviewer Fable 5.2; verifier Opus 5.5.
@@ -70,4 +70,17 @@ evidence: F1 HIGH (reviewer and verifier, independently): websocket.Dial followe
 decided:  verifier claim 4 FALSE as worded: three field lists (wire.Hardware, wire.PrivacyCapabilities, the six true flags in attest) are line-identical to upstream's. They were written from the JSON key names in the contract by agents barred from reading .ref; a wire schema leaves little room to differ. Left as is and disclosed. Verifier claim 6 FALSE as worded: ws://user@evil.example:80@127.0.0.1 is allowed because its host parses as 127.0.0.1; the socket goes to loopback, so no change.
 blocked:  none
 model:    claude-fable-5-2 (reviewer), claude-opus-5-5 (verifier), claude-sonnet-5-5 (fixes)
+```
+
+### 2026-12-20 · review loop closed
+
+```
+stack:    owizdom/spec-0001 @ f3ecb95 (code), docs after it
+pr:       none yet
+did:      fresh re-review of the fix diff ec84c8c..f3ecb95
+files:    none changed
+evidence: reviewer: no in-scope finding. New redirect test fails 3/3 on the old link code (target accepted 1 connection and 1 frame) and passes on the fix. go test -race -count=20 ./link/ ok; 48 parallel -race link binaries x count 4, 48 PASS; early-cancel probe 50 iterations, one terminal frame each; devnet e2e 4 PASS; windows/amd64 build ok.
+decided:  loop closed. Out-of-scope follow-ups, not fixed: the heartbeat cadence test allows gaps up to 400 ms for a 40 ms interval; a job naming an unadvertised model reports serving with every slot idle; the no-upstream model_not_found sentence has no test; localapi with an empty Route forwards as self when called directly; version longer than 128 bytes is not rejected; heartbeat stats are always zero; a session rejected after register reconnects forever; go.mod marks direct dependencies indirect.
+blocked:  no CI (no remote). Execution on Windows not done.
+model:    claude-fable-5-2 (reviewer)
 ```
