@@ -29,6 +29,7 @@ type fakeEngine struct {
 	started chan struct{} // one send per Chat call (buffered)
 	ctxDone chan struct{} // one send per Chat whose ctx was cancelled (buffered)
 	inFlite atomic.Int32
+	entered atomic.Int32 // calls ever started; never decremented, so the barrier latches
 }
 
 func newFakeEngine() *fakeEngine {
@@ -60,10 +61,11 @@ func (e *fakeEngine) Chat(ctx context.Context, body []byte, emit func([]byte) er
 	e.mu.Unlock()
 	e.started <- struct{}{}
 	e.inFlite.Add(1)
+	e.entered.Add(1)
 	defer e.inFlite.Add(-1)
 
 	if e.barrier > 0 {
-		for e.inFlite.Load() < e.barrier {
+		for e.entered.Load() < e.barrier {
 			select {
 			case <-ctx.Done():
 				e.ctxDone <- struct{}{}
